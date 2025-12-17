@@ -5,19 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\Motorista;
 use App\Http\Requests\StoreMotoristaRequest;
 use App\Http\Requests\UpdateMotoristaRequest;
+use App\Repositories\Interfaces\MotoristaRepositoryInterface;
 
 class MotoristaController extends Controller
 {
+    protected MotoristaRepositoryInterface $motoristaRepository;
+
+    public function __construct(MotoristaRepositoryInterface $motoristaRepository)
+    {
+        $this->motoristaRepository = $motoristaRepository;
+    }
+
     public function index()
     {
         return response()->json(
-            Motorista::all()
+            $this->motoristaRepository->all()
         );
     }
 
     public function store(StoreMotoristaRequest $request)
     {
-        $motorista = Motorista::create($request->validated());
+        $motorista = $this->motoristaRepository->create($request->validated());
 
         return response()->json([
             'message' => 'Motorista cadastrado com sucesso.',
@@ -32,17 +40,17 @@ class MotoristaController extends Controller
 
     public function update(UpdateMotoristaRequest $request, Motorista $motorista)
     {
-        $motorista->update($request->validated());
+        $this->motoristaRepository->update($motorista->id, $request->validated());
 
         return response()->json([
             'message' => 'Motorista atualizado com sucesso.',
-            'data' => $motorista
+            'data' => $motorista->fresh()
         ]);
     }
 
     public function destroy(Motorista $motorista)
     {
-        $motorista->delete();
+        $this->motoristaRepository->delete($motorista->id);
 
         return response()->json([
             'message' => 'Motorista removido com sucesso.'
